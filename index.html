@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Test Setup Dashboard v4</title>
+<style>
+:root{
+  --bg:#f0f4f8;--sidebar:#1e293b;--sidebar-text:#94a3b8;--sidebar-active:#3b82f6;
+  --card:#ffffff;--card2:#f8fafc;--text:#1e293b;--text2:#64748b;--border:#e2e8f0;
+  --accent:#3b82f6;--accent2:#8b5cf6;--green:#10b981;--yellow:#f59e0b;
+  --red:#ef4444;--orange:#f97316;--purple:#8b5cf6;--pink:#ec4899;
+  --shadow:0 2px 12px rgba(0,0,0,.08);--radius:12px;
+}
+.dark{
+  --bg:#0f172a;--sidebar:#020617;--card:#1e293b;--card2:#162032;
+  --text:#e2e8f0;--text2:#94a3b8;--border:#334155;--shadow:0 2px 12px rgba(0,0,0,.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+/* SIDEBAR */
+#sidebar{width:240px;min-height:100vh;background:var(--sidebar);display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:100;transition:.3s;}
+.sidebar-logo{padding:20px 16px;border-bottom:1px solid #334155;display:flex;align-items:center;gap:10px;}
+.sidebar-logo .logo-icon{width:38px;height:38px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.sidebar-logo span{color:#fff;font-weight:700;font-size:14px;line-height:1.3;}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer;color:var(--sidebar-text);transition:.2s;border-left:3px solid transparent;font-size:13.5px;}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.05);}
+.nav-item.active{color:#fff;border-left-color:var(--sidebar-active);background:rgba(59,130,246,.15);}
+.nav-item .nav-icon{font-size:16px;width:20px;text-align:center;}
+.sidebar-footer{padding:12px 16px;border-top:1px solid #334155;}
+/* TOPBAR */
+#main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+#topbar{height:60px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:50;box-shadow:var(--shadow);}
+#topbar h2{flex:1;font-size:16px;font-weight:700;}
+.tb-btn{padding:7px 14px;border:1px solid var(--border);background:var(--card2);color:var(--text);border-radius:8px;cursor:pointer;font-size:12px;transition:.2s;display:flex;align-items:center;gap:6px;}
+.tb-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+#clock{font-size:12px;color:var(--text2);font-weight:600;white-space:nowrap;}
+#content{flex:1;padding:24px;overflow-y:auto;}
+/* TAB PAGES */
+.tab-page{display:none;animation:fadeIn .3s;}
+.tab-page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+.section-title{font-size:18px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+/* STAT CARDS - Dashboard new design */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:default;transition:.25s;}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.12);}
+.stat-card .sc-bg{position:absolute;right:-18px;bottom:-18px;font-size:72px;opacity:.07;}
+.stat-card .sc-label{font-size:12px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.stat-card .sc-val{font-size:34px;font-weight:800;line-height:1;}
+.stat-card .sc-sub{font-size:12px;color:var(--text2);margin-top:4px;}
+.stat-card .sc-bar{height:4px;border-radius:2px;margin-top:12px;background:var(--border);}
+.stat-card .sc-bar-fill{height:4px;border-radius:2px;transition:.5s;}
+/* STATUS BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+.badge-idle{background:#dcfce7;color:#15803d;}.dark .badge-idle{background:#14532d33;color:#4ade80;}
+.badge-testing{background:#dbeafe;color:#1d4ed8;}.dark .badge-testing{background:#1e3a5f33;color:#60a5fa;}
+.badge-maintenance{background:#fef9c3;color:#a16207;}.dark .badge-maintenance{background:#4b370033;color:#facc15;}
+.badge-handedover{background:#f3e8ff;color:#6b21a8;}.dark .badge-handedover{background:#3b0f6033;color:#c084fc;}
+.badge-scrap{background:#fee2e2;color:#b91c1c;}.dark .badge-scrap{background:#4c0a0a33;color:#f87171;}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;}
+.pulse-green{background:#10b981;box-shadow:0 0 0 0 rgba(16,185,129,.4);animation:pulse-anim 2s infinite;}
+.pulse-blue{background:#3b82f6;box-shadow:0 0 0 0 rgba(59,130,246,.4);animation:pulse-anim 2s infinite;}
+.pulse-yellow{background:#f59e0b;}
+.pulse-purple{background:#8b5cf6;}
+.pulse-red{background:#ef4444;}
+@keyframes pulse-anim{0%{box-shadow:0 0 0 0 rgba(59,130,246,.4)}70%{box-shadow:0 0 0 8px rgba(59,130,246,0)}100%{box-shadow:0 0 0 0 rgba(59,130,246,0)}}
+/* SETUP CARDS in dashboard */
+.setup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.setup-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:.2s;position:relative;overflow:hidden;}
+.setup-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.1);}
+.setup-card .sc-type-tag{position:absolute;top:12px;right:12px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--border);color:var(--text2);}
+.setup-card h4{font-size:14px;font-weight:700;margin-bottom:4px;padding-right:60px;}
+.setup-card p{font-size:12px;color:var(--text2);margin-bottom:8px;}
+.setup-card .sc-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.sc-chip{font-size:11px;padding:2px 8px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text2);}
+/* FILTERS */
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center;}
+.filter-btn{padding:6px 14px;border:1px solid var(--border);background:var(--card);color:var(--text2);border-radius:20px;cursor:pointer;font-size:12px;transition:.2s;}
+.filter-btn:hover,.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.search-box{padding:8px 14px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:20px;font-size:13px;outline:none;width:220px;}
+.search-box:focus{border-color:var(--accent);}
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:var(--card2);padding:11px 14px;text-align:left;font-weight:600;color:var(--text2);font-size:12px;text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--border);}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--card2);}
+/* TEST SETUP DETAILS TAB */
+.tsd-menu-bar{display:flex;gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:24px;background:var(--card);}
+.tsd-menu-btn{flex:1;padding:14px 10px;text-align:center;cursor:pointer;font-size:13px;font-weight:600;color:var(--text2);transition:.2s;border-right:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:8px;}
+.tsd-menu-btn:last-child{border-right:none;}
+.tsd-menu-btn:hover{background:var(--card2);}
+.tsd-menu-btn.active{background:var(--accent);color:#fff;}
+.tsd-menu-btn .tsd-badge{background:rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;}
+.tsd-menu-btn:not(.active) .tsd-badge{background:var(--border);color:var(--text2);}
+.tsd-section{display:none;animation:fadeIn .3s;}
+.tsd-section.active{display:block;}
+/* SETUP DETAIL CARDS */
+.setup-detail-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow);}
+.sdc-header{padding:16px 20px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:.2s;user-select:none;}
+.sdc-header:hover{background:var(--card2);}
+.sdc-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.sdc-header-info{flex:1;}
+.sdc-header-info h3{font-size:15px;font-weight:700;margin-bottom:2px;}
+.sdc-header-info p{font-size:12px;color:var(--text2);}
+.sdc-toggle{font-size:18px;color:var(--text2);transition:.3s;}
+.sdc-body{display:none;padding:0 20px 20px;border-top:1px solid var(--border);}
+.sdc-body.open{display:block;}
+/* STATUS SELECTOR */
+.status-selector{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px;}
+.status-opt{padding:7px 14px;border-radius:20px;border:2px solid var(--border);cursor:pointer;font-size:12px;font-weight:600;transition:.2s;background:var(--card2);}
+.status-opt:hover{opacity:.8;}
+.status-opt.sel-idle{border-color:#10b981;color:#10b981;}
+.status-opt.sel-idle.chosen{background:#10b981;color:#fff;}
+.status-opt.sel-testing{border-color:#3b82f6;color:#3b82f6;}
+.status-opt.sel-testing.chosen{background:#3b82f6;color:#fff;}
+.status-opt.sel-maintenance{border-color:#f59e0b;color:#f59e0b;}
+.status-opt.sel-maintenance.chosen{background:#f59e0b;color:#fff;}
+.status-opt.sel-handedover{border-color:#8b5cf6;color:#8b5cf6;}
+.status-opt.sel-handedover.chosen{background:#8b5cf6;color:#fff;}
+.status-opt.sel-scrap{border-color:#ef4444;color:#ef4444;}
+.status-opt.sel-scrap.chosen{background:#ef4444;color:#fff;}
+/* FORM */
+.form-section-title{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:8px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:12px;font-weight:600;color:var(--text2);}
+.form-group input,.form-group textarea,.form-group select{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card2);color:var(--text);font-size:13px;outline:none;transition:.2s;}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,.12);}
+.form-group textarea{resize:vertical;min-height:70px;}
+.sw-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px;}
+.sw-tab{flex:1;padding:8px;text-align:center;cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);transition:.2s;border-right:1px solid var(--border);}
+.sw-tab:last-child{border-right:none;}
+.sw-tab.active{background:var(--accent);color:#fff;}
+.sw-section{display:none;}.sw-section.active{display:block;}
+.save-btn{margin-top:16px;padding:10px 24px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:.2s;}
+.save-btn:hover{opacity:.88;transform:translateY(-1px);}
+/* SUB-GROUP heading */
+.sub-group-heading{font-size:14px;font-weight:700;margin:18px 0 10px;padding:10px 14px;background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(139,92,246,.08));border-left:4px solid var(--accent);border-radius:0 8px 8px 0;display:flex;align-items:center;gap:8px;}
+/* RESOURCE TAB */
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+.res-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+.res-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px;flex-shrink:0;}
+.res-info h3{font-size:14px;font-weight:700;}
+.res-info p{font-size:12px;color:var(--text2);}
+.res-stats{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.res-stat{flex:1;min-width:70px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;text-align:center;}
+.res-stat .rs-val{font-size:18px;font-weight:800;}
+.res-stat .rs-lbl{font-size:10px;color:var(--text2);margin-top:2px;}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:.25s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--card);border-radius:16px;padding:28px;max-width:520px;width:100%;max-height:85vh;overflow-y:auto;transform:scale(.95);transition:.25s;border:1px solid var(--border);}
+.modal-overlay.open .modal{transform:scale(1);}
+.modal h2{font-size:18px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.modal-close{float:right;cursor:pointer;font-size:20px;color:var(--text2);background:none;border:none;}
+.btn{padding:9px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;border:none;transition:.2s;}
+.btn-primary{background:var(--accent);color:#fff;}.btn-primary:hover{opacity:.88;}
+.btn-danger{background:var(--red);color:#fff;}.btn-danger:hover{opacity:.88;}
+.btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border);}.btn-ghost:hover{background:var(--border);}
+/* LOGS */
+.log-entry{padding:10px 14px;border-left:3px solid var(--border);margin-bottom:8px;background:var(--card2);border-radius:0 8px 8px 0;font-size:13px;}
+.log-add{border-left-color:#10b981;}
+.log-update{border-left-color:#3b82f6;}
+.log-remove{border-left-color:#ef4444;}
+.log-login{border-left-color:#8b5cf6;}
+.log-meta{font-size:11px;color:var(--text2);margin-top:3px;}
+/* USER MGMT */
+.user-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card2);border-radius:10px;margin-bottom:8px;border:1px solid var(--border);}
+.user-row:hover{border-color:var(--accent);}
+/* TOAST */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{padding:12px 18px;border-radius:10px;color:#fff;font-size:13px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.25);animation:slideIn .3s;display:flex;align-items:center;gap:8px;min-width:240px;}
+.toast-success{background:linear-gradient(135deg,#10b981,#059669);}
+.toast-error{background:linear-gradient(135deg,#ef4444,#b91c1c);}
+.toast-info{background:linear-gradient(135deg,#3b82f6,#1d4ed8);}
+@keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:translateX(0);opacity:1}}
+/* CHART */
+.chart-bar{display:flex;gap:8px;align-items:flex-end;height:120px;margin:16px 0;padding:0 4px;}
+.chart-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;}
+.chart-col .bar{width:100%;border-radius:6px 6px 0 0;transition:.5s;min-height:4px;}
+.chart-col .bar-lbl{font-size:10px;color:var(--text2);font-weight:600;}
+.chart-col .bar-val{font-size:12px;font-weight:700;}
+/* PROGRESS */
+.progress{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:6px;}
+.progress-fill{height:100%;border-radius:4px;transition:.6s;}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+/* IMPORT/EXPORT */
+.io-btn{padding:8px 16px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;background:var(--card2);color:var(--text);transition:.2s;}
+.io-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+/* DONUT placeholder */
+.mini-donut{width:80px;height:80px;border-radius:50%;flex-shrink:0;}
+/* admin tag */
+.admin-tag{font-size:10px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:1px 7px;border-radius:10px;font-weight:700;}
+/* Responsive */
+@media(max-width:768px){
+  #sidebar{width:200px;}#main{margin-left:200px;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .form-grid{grid-template-columns:1fr 1fr;}
+  .setup-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">⚡</div>
+    <span>Test Setup<br>Dashboard</span>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-item active" onclick="switchTab('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="switchTab('setupdetails')">
+      <span class="nav-icon">🔧</span> Test Setup Details
+    </div>
+    <div class="nav-item" onclick="switchTab('resources')">
+      <span class="nav-icon">👥</span> Resource Allocation
+    </div>
+    <div class="nav-item" onclick="switchTab('addsetup')">
+      <span class="nav-icon">➕</span> Add Setup
+    </div>
+    <div class="nav-item" onclick="switchTab('removesetup')">
+      <span class="nav-icon">🗑️</span> Remove Setup
+    </div>
+    <div class="nav-item" onclick="switchTab('users')" id="nav-users" style="display:none">
+      <span class="nav-icon">🛡️</span> User Management
+    </div>
+    <div class="nav-item" onclick="switchTab('logs')">
+      <span class="nav-icon">📋</span> Activity Logs
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="nav-item" onclick="toggleDark()" style="padding:8px 0;">
+      <span class="nav-icon" id="dark-icon">🌙</span>
+      <span id="dark-label">Dark Mode</span>
+    </div>
+    <div id="sidebar-user" style="padding:10px 0 0;font-size:12px;color:#94a3b8;border-top:1px solid #334155;margin-top:6px;"></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <h2 id="topbar-title">📊 Dashboard</h2>
+    <div id="clock"></div>
+    <button class="tb-btn" onclick="exportData()">📤 Export</button>
+    <label class="tb-btn" style="cursor:pointer;">📥 Import<input type="file" accept=".json" style="display:none" onchange="importData(event)"/></label>
+    <button class="tb-btn" onclick="showTab('users')" id="admin-btn" style="display:none;">🛡️ Manage Users</button>
+    <button class="tb-btn btn-danger" onclick="doLogout()" style="background:var(--red);color:#fff;border-color:var(--red);">🚪 Logout</button>
+  </div>
+
+  <div id="content">
+
+    <!-- ========== DASHBOARD TAB ========== -->
+    <div class="tab-page active" id="tab-dashboard">
+      <!-- STAT CARDS -->
+      <div class="stat-grid" id="stat-cards"></div>
+      <!-- CHART + SUMMARY ROW -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;" class="chart-row">
+        <div class="card">
+          <div class="section-title">📈 Status Overview</div>
+          <div class="chart-bar" id="status-chart"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;" id="chart-legend"></div>
+        </div>
+        <div class="card">
+          <div class="section-title">🏷️ Category Breakdown</div>
+          <div id="category-breakdown"></div>
+        </div>
+      </div>
+      <!-- FILTERS -->
+      <div class="filter-bar">
+        <input class="search-box" id="dash-search" placeholder="🔍 Search setups..." oninput="renderDashSetups()"/>
+        <button class="filter-btn active" onclick="setDashFilter('all',this)">All</button>
+        <button class="filter-btn" onclick="setDashFilter('idle',this)">✅ Idle</button>
+        <button class="filter-btn" onclick="setDashFilter('testing',this)">🔵 Testing</button>
+        <button class="filter-btn" onclick="setDashFilter('maintenance',this)">🟡 Maintenance</button>
+        <button class="filter-btn" onclick="setDashFilter('handedover',this)">🟣 Handed Over</button>
+        <button class="filter-btn" onclick="setDashFilter('scrap',this)">🔴 Scrap</button>
+        <button class="filter-btn" onclick="setDashFilter('manual',this)">🔧 Manual</button>
+        <button class="filter-btn" onclick="setDashFilter('automation',this)">🤖 Automation</button>
+      </div>
+      <div class="setup-grid" id="dash-setups"></div>
+    </div>
+
+    <!-- ========== TEST SETUP DETAILS TAB ========== -->
+    <div class="tab-page" id="tab-setupdetails">
+      <div class="tsd-menu-bar">
+        <div class="tsd-menu-btn active" id="tsd-btn-dispensers" onclick="switchTSD('dispensers')">
+          ⛽ Dispensers <span class="tsd-badge">24</span>
+        </div>
+        <div class="tsd-menu-btn" id="tsd-btn-manual" onclick="switchTSD('manual')">
+          🔧 Manual Test Setups <span class="tsd-badge">11</span>
+        </div>
+        <div class="tsd-menu-btn" id="tsd-btn-automation" onclick="switchTSD('automation')">
+          🤖 Automation Test Setups <span class="tsd-badge">8</span>
+        </div>
+      </div>
+
+      <!-- DISPENSERS SECTION -->
+      <div class="tsd-section active" id="tsd-dispensers">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-title">⛽ Dispensers — All 24 Units</div>
+          <div class="filter-bar">
+            <input class="search-box" id="disp-search" placeholder="🔍 Search dispensers..." oninput="renderDispTable()"/>
+            <button class="filter-btn active" onclick="setDispFilter('all',this)">All</button>
+            <button class="filter-btn" onclick="setDispFilter('idle',this)">✅ Idle</button>
+            <button class="filter-btn" onclick="setDispFilter('running',this)">🔵 Running</button>
+            <button class="filter-btn" onclick="setDispFilter('pressure',this)">🔴 Pressure</button>
+            <button class="filter-btn" onclick="setDispFilter('suction',this)">🔵 Suction</button>
+          </div>
+          <div class="tbl-wrap"><table id="disp-table">
+            <thead><tr><th>#</th><th>S.No</th><th>Dispenser Name</th><th>Owner</th><th>Config</th><th>Pump Type</th><th>Location</th><th>Status</th></tr></thead>
+            <tbody id="disp-tbody"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- MANUAL TEST SETUPS SECTION -->
+      <div class="tsd-section" id="tsd-manual">
+        <div class="sub-group-heading">🏭 GEP — Manual Test Setups (MS1–MS5)</div>
+        <div id="manual-gep-cards"></div>
+        <div class="sub-group-heading">🌐 Regional — Manual Test Setups (MS6–MS11)</div>
+        <div id="manual-regional-cards"></div>
+      </div>
+
+      <!-- AUTOMATION TEST SETUPS SECTION -->
+      <div class="tsd-section" id="tsd-automation">
+        <div class="sub-group-heading">🏭 GEP — Automation Test Setups (AS1–AS2)</div>
+        <div id="auto-gep-cards"></div>
+        <div class="sub-group-heading">🏁 Frontier Plus — Automation Test Setups (AS3)</div>
+        <div id="auto-frontier-cards"></div>
+        <div class="sub-group-heading">🌐 Regional — Automation Test Setups (AS4–AS8)</div>
+        <div id="auto-regional-cards"></div>
+      </div>
+    </div>
+
+    <!-- ========== RESOURCE ALLOCATION TAB ========== -->
+    <div class="tab-page" id="tab-resources">
+      <div class="section-title">👥 Resource-wise Allocation</div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Resource</th><th>Role</th><th>Assigned</th><th>Testing</th><th>Maintenance</th><th>Idle</th></tr></thead>
+          <tbody id="res-table-body"></tbody>
+        </table></div>
+      </div>
+      <div class="res-grid" id="res-cards"></div>
+    </div>
+
+    <!-- ========== ADD SETUP TAB ========== -->
+    <div class="tab-page" id="tab-addsetup">
+      <div class="section-title">➕ Add New Test Setup</div>
+      <div class="card">
+        <div class="form-section-title">📋 Setup Identity</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Setup Name</label><input id="add-name" placeholder="e.g. HPCL 3.3K"/></div>
+          <div class="form-group"><label>Setup ID</label><input id="add-id" placeholder="e.g. SWR 25"/></div>
+          <div class="form-group"><label>Category</label><select id="add-cat"><option>Manual</option><option>Automation</option></select></div>
+          <div class="form-group"><label>Status</label><select id="add-status"><option>Idle</option><option>Testing in Progress</option><option>Under Maintenance</option><option>Handed Over</option><option>Waiting for Scrap</option></select></div>
+          <div class="form-group"><label>Assigned To</label><input id="add-owner" placeholder="Owner name"/></div>
+          <div class="form-group"><label>Location</label><input id="add-loc" placeholder="e.g. D60"/></div>
+          <div class="form-group"><label>Configuration</label><select id="add-config"><option>MONO</option><option>DUO</option><option>QUAD</option><option>2PMPD</option><option>3PMPD</option><option>4PMPD</option><option>EMR</option></select></div>
+          <div class="form-group"><label>Pump Type</label><select id="add-pump"><option>Pressure</option><option>Suction</option></select></div>
+        </div>
+        <div class="form-section-title">🔩 Hardware Details</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Dispenser Model</label><input id="add-hw-model" placeholder="Model"/></div>
+          <div class="form-group"><label>PCB Version</label><input id="add-hw-pcb" placeholder="PCB Version"/></div>
+          <div class="form-group"><label>Serial Number</label><input id="add-hw-serial" placeholder="Serial No."/></div>
+          <div class="form-group"><label>Manufacture Date</label><input type="date" id="add-hw-mfg"/></div>
+          <div class="form-group"><label>Last Calibration</label><input type="date" id="add-hw-lastcal"/></div>
+          <div class="form-group"><label>Next Calibration</label><input type="date" id="add-hw-nextcal"/></div>
+          <div class="form-group" style="grid-column:1/-1"><label>Hardware Notes</label><textarea id="add-hw-notes" placeholder="Any hardware notes..."></textarea></div>
+        </div>
+        <div class="form-section-title">💻 Software Details</div>
+        <div class="sw-tabs">
+          <div class="sw-tab active" onclick="switchAddSW('cpu',this)">🖥️ CPU</div>
+          <div class="sw-tab" onclick="switchAddSW('display',this)">🖥️ Display</div>
+          <div class="sw-tab" onclick="switchAddSW('keypad',this)">⌨️ Keypad</div>
+        </div>
+        <div class="sw-section active" id="add-sw-cpu">
+          <div class="form-grid">
+            <div class="form-group"><label>CPU Version</label><input id="add-cpu-ver" placeholder="Version"/></div>
+            <div class="form-group"><label>CPU Build</label><input id="add-cpu-build" placeholder="Build No."/></div>
+            <div class="form-group"><label>Flash Date</label><input type="date" id="add-cpu-flash"/></div>
+            <div class="form-group"><label>RTOS Version</label><input id="add-cpu-rtos" placeholder="RTOS"/></div>
+          </div>
+        </div>
+        <div class="sw-section" id="add-sw-display">
+          <div class="form-grid">
+            <div class="form-group"><label>Display Version</label><input id="add-disp-ver" placeholder="Version"/></div>
+            <div class="form-group"><label>Display Build</label><input id="add-disp-build" placeholder="Build No."/></div>
+            <div class="form-group"><label>Flash Date</label><input type="date" id="add-disp-flash"/></div>
+            <div class="form-group"><label>Display Notes</label><input id="add-disp-notes" placeholder="Notes"/></div>
+          </div>
+        </div>
+        <div class="sw-section" id="add-sw-keypad">
+          <div class="form-grid">
+            <div class="form-group"><label>Keypad Version</label><input id="add-kp-ver" placeholder="Version"/></div>
+            <div class="form-group"><label>Keypad Build</label><input id="add-kp-build" placeholder="Build No."/></div>
+            <div class="form-group"><label>Flash Date</label><input type="date" id="add-kp-flash"/></div>
+            <div class="form-group"><label>Keypad Notes</label><input id="add-kp-notes" placeholder="Notes"/></div>
+          </div>
+        </div>
+        <button class="save-btn" onclick="addSetup()">➕ Add Setup</button>
+      </div>
+    </div>
+
+    <!-- ========== REMOVE SETUP TAB ========== -->
+    <div class="tab-page" id="tab-removesetup">
+      <div class="section-title">🗑️ Remove Setup</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card">
+          <div class="form-section-title">Select Setup to Remove</div>
+          <div class="form-group" style="margin-bottom:12px;"><label>Setup</label><select id="remove-select" onchange="previewRemove()"><option value="">-- Select --</option></select></div>
+          <div class="form-group" style="margin-bottom:12px;"><label>Removal Reason</label>
+            <select id="remove-reason"><option>Scrapped</option><option>Transferred</option><option>Decommissioned</option><option>Lost</option><option>Other</option></select>
+          </div>
+          <div class="form-group" style="margin-bottom:16px;"><label>Notes</label><textarea id="remove-notes" placeholder="Additional notes..."></textarea></div>
+          <button class="btn btn-danger" onclick="removeSetup()">🗑️ Confirm Remove</button>
+        </div>
+        <div class="card" id="remove-preview" style="display:none;">
+          <div class="form-section-title">Preview</div>
+          <div id="remove-preview-content"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:20px;">
+        <div class="section-title">🗄️ Removed Setups Archive</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Setup</th><th>ID</th><th>Removed By</th><th>Reason</th><th>Date</th></tr></thead>
+          <tbody id="removed-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ========== USER MANAGEMENT TAB ========== -->
+    <div class="tab-page" id="tab-users">
+      <div class="section-title">🛡️ User Management</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card">
+          <div class="form-section-title">Add New User</div>
+          <div class="form-group" style="margin-bottom:10px;"><label>Full Name</label><input id="new-name" placeholder="Full name"/></div>
+          <div class="form-group" style="margin-bottom:10px;"><label>Username</label><input id="new-uname" placeholder="Username"/></div>
+          <div class="form-group" style="margin-bottom:10px;"><label>Password</label><input type="password" id="new-pass" placeholder="Password"/></div>
+          <div class="form-group" style="margin-bottom:16px;"><label>Role</label><select id="new-role"><option>User</option><option>Admin</option></select></div>
+          <button class="btn btn-primary" onclick="addUser()">➕ Add User</button>
+        </div>
+        <div class="card">
+          <div class="form-section-title">All Users</div>
+          <div id="user-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== LOGS TAB ========== -->
+    <div class="tab-page" id="tab-logs">
+      <div class="section-title">📋 Activity Logs</div>
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="setLogFilter('all',this)">All</button>
+        <button class="filter-btn" onclick="setLogFilter('login',this)">🔐 Login</button>
+        <button class="filter-btn" onclick="setLogFilter('add',this)">➕ Add</button>
+        <button class="filter-btn" onclick="setLogFilter('update',this)">✏️ Update</button>
+        <button class="filter-btn" onclick="setLogFilter('remove',this)">🗑️ Remove</button>
+        <button class="btn btn-danger" style="margin-left:auto;" onclick="clearLogs()">🗑️ Clear Logs</button>
+      </div>
+      <div id="logs-list"></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- LOGIN OVERLAY -->
+<div id="login-overlay" style="position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#1e1b4b);z-index:9999;display:flex;align-items:center;justify-content:center;">
+  <div style="background:#1e293b;border:1px solid #334155;border-radius:20px;padding:40px;width:380px;box-shadow:0 20px 60px rgba(0,0,0,.5);">
+    <div style="text-align:center;margin-bottom:28px;">
+      <div style="width:60px;height:60px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;">⚡</div>
+      <h1 style="color:#fff;font-size:20px;font-weight:800;">Test Setup Dashboard</h1>
+      <p style="color:#94a3b8;font-size:13px;margin-top:4px;">Software Engineering QA Team</p>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="color:#94a3b8;font-size:12px;font-weight:600;display:block;margin-bottom:6px;">USERNAME</label>
+      <input id="login-user" placeholder="Enter username" style="width:100%;padding:11px 14px;background:#0f172a;border:1px solid #334155;border-radius:10px;color:#fff;font-size:14px;outline:none;" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div style="margin-bottom:20px;">
+      <label style="color:#94a3b8;font-size:12px;font-weight:600;display:block;margin-bottom:6px;">PASSWORD</label>
+      <input id="login-pass" type="password" placeholder="Enter password" style="width:100%;padding:11px 14px;background:#0f172a;border:1px solid #334155;border-radius:10px;color:#fff;font-size:14px;outline:none;" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button onclick="doLogin()" style="width:100%;padding:13px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">🚀 Sign In</button>
+    <p id="login-err" style="color:#f87171;font-size:12px;text-align:center;margin-top:10px;display:none;">Invalid username or password.</p>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+let APP = {
+  darkMode: false,
+  currentUser: null,
+  dashFilter: 'all',
+  dispFilter: 'all',
+  logFilter: 'all',
+  removedSetups: [],
+  logs: []
+};
+
+// USERS
+let USERS = [
+  {username:'santosh',    password:'santosh123',    name:'Santosh Kumar Ponnada', role:'Admin'},
+  {username:'asmatullah', password:'asmatullah123', name:'Asmatullah',            role:'Admin'},
+  {username:'vignesh',    password:'vignesh123',    name:'Vignesh',               role:'Admin'},
+  {username:'sathish',    password:'sathish123',    name:'Sathish',               role:'Admin'},
+  {username:'tamil',      password:'tamil123',      name:'Tamil',                 role:'Admin'},
+  {username:'hemanadh',   password:'hemanadh123',   name:'Hemanadh',              role:'User'},
+  {username:'prem',       password:'prem123',       name:'Prem',                  role:'User'},
+  {username:'santhoshm',  password:'santhoshm123',  name:'Santhosh M',            role:'User'},
+  {username:'jegan',      password:'jegan123',      name:'Jegan',                 role:'User'},
+  {username:'asif',       password:'asif123',       name:'Asif',                  role:'User'},
+  {username:'abhishek',   password:'abhishek123',   name:'Abhishek',              role:'User'},
+  {username:'krishna',    password:'krishna123',    name:'Krishna',               role:'User'},
+  {username:'sarath',     password:'sarath123',     name:'Sarath',                role:'User'},
+  {username:'mohana',     password:'mohana123',     name:'Mohana',                role:'User'},
+  {username:'vishnu',     password:'vishnu123',     name:'Vishnu',                role:'User'},
+  {username:'bhuvan',     password:'bhuvan123',     name:'Bhuvan',                role:'User'},
+  {username:'thirumoorthy',password:'thirumoorthy123',name:'Thirumoorthy',        role:'User'},
+  {username:'manikandan', password:'manikandan123', name:'Manikandan',            role:'User'},
+  {username:'bhuvanesh',  password:'bhuvanesh123',  name:'Bhuvanesh',             role:'User'},
+  {username:'karthik',    password:'karthik123',    name:'Karthik',               role:'User'},
+  {username:'ragul',      password:'ragul123',      name:'Ragul',                 role:'User'},
+  {username:'vaibhav',    password:'vaibhav123',    name:'Vaibhav',               role:'User'},
+];
+
+// DISPENSERS (SWR 01-24)
+let DISPENSERS = [
+  {sno:'SWR 01',name:'HPCL 3.3K',         owner:'Vishnu',       config:'DUO',    pump:'Pressure',status:'Idle',   location:'D60',             hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 02',name:'Nayara VRS',         owner:'Ragul Kannan', config:'DUO',    pump:'Pressure',status:'Idle',   location:'D60',             hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 03',name:'HPCL 15.5K UHF',    owner:'Sathish',      config:'2PMPD',  pump:'Pressure',status:'Idle',   location:'DPG',             hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 04',name:'HPCL 3.3K UHF',     owner:'Tamil',        config:'2PMPD',  pump:'Pressure',status:'Idle',   location:'Storage',         hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 05',name:'IOCL 2.9K VRS',     owner:'Buvanesh',     config:'2PMPD',  pump:'Pressure',status:'Idle',   location:'D60',             hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 06',name:'Nayara VRS - 2N',   owner:'Mohana',       config:'QUAD',   pump:'Suction', status:'Idle',   location:'D60',             hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 07',name:'Shell VRS - 4N',    owner:'Hemanandh',    config:'QUAD',   pump:'Pressure',status:'Idle',   location:'Near Tank Area',  hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 08',name:'HPCL 3.3K',         owner:'Vishnu',       config:'QUAD',   pump:'Pressure',status:'Idle',   location:'Storage',         hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 09',name:'HPCL 3.3K',         owner:'Santhosh',     config:'QUAD',   pump:'Pressure',status:'Idle',   location:'Gasoline Station',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 10',name:'HPCL 3.3K',         owner:'Bhuvan',       config:'QUAD',   pump:'Pressure',status:'Idle',   location:'D60',             hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 11',name:'Nayara VRS',         owner:'Tamil',        config:'QUAD',   pump:'Suction', status:'Idle',   location:'Storage',         hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 12',name:'FRONTIER QUAD',      owner:'Vignesh',      config:'MONO',   pump:'Pressure',status:'Idle',   location:'Storage',         hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 13',name:'BPCL 241',           owner:'Mohana',       config:'3PMPD',  pump:'Suction', status:'Idle',   location:'Storage',         hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 14',name:'BPCL',               owner:'Ragul Kannan', config:'4PMPD',  pump:'Pressure',status:'Idle',   location:'Near Tank Area',  hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 15',name:'GEP - 2PMPD Latitude 02',owner:'Mani T',  config:'4PMPD',  pump:'Pressure',status:'Running',location:'DPG',             hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 16',name:'GEP - 2PMPD Latitude 03',owner:'Thirumoorthy',config:'4PMPD',pump:'Pressure',status:'Running',location:'DPG',           hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 17',name:'GEP - 2PMPD Latitude 04',owner:'Krishna', config:'4PMPD',  pump:'Pressure',status:'Running',location:'DPG',             hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 18',name:'Latitude 4PMPD',    owner:'Karthik',       config:'4PMPD',  pump:'Suction', status:'Running',location:'DPG',             hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 19',name:'HPCL VRS CDT&R 4PMPD',owner:'Vishnu',     config:'EMR',    pump:'Pressure',status:'Idle',   location:'Near Tank Area',  hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 20',name:'EMR - II',           owner:'Sarath',       config:'DUO',    pump:'Pressure',status:'Idle',   location:'DPG',             hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 21',name:'IOCL 19K',           owner:'Mohana',       config:'QUAD',   pump:'Pressure',status:'Idle',   location:'Storage',         hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 22',name:'IOCL 19K',           owner:'Mohana',       config:'DUO',    pump:'Pressure',status:'Idle',   location:'Storage',         hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 23',name:'CDTR_HPCL 3.6k',    owner:'Bhuvan',       config:'DUO',    pump:'Pressure',status:'Idle',   location:'Near Tank Area',  hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {sno:'SWR 24',name:'CDTR_HPCL 3.7K',    owner:'Bhuvan',       config:'DUO',    pump:'Pressure',status:'Idle',   location:'Storage',         hw:{},sw:{cpu:{},display:{},keypad:{}}},
+];
+
+// MANUAL TEST SETUPS
+let MANUAL_SETUPS = [
+  // GEP
+  {label:'MS1',id:'QAR36TSM-G02',owner:'Karthik',      group:'GEP',     status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'MS2',id:'QAR37TSM-G03',owner:'Thirumoorthy', group:'GEP',     status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'MS3',id:'QAR35TSM-G01',owner:'Santhosh',     group:'GEP',     status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'MS4',id:'QAR39TSM-G05',owner:'Mani',         group:'GEP',     status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'MS5',id:'QAR38TSM-G04',owner:'Santhosh',     group:'GEP',     status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  // Regional
+  {label:'MS6', id:'QAR40TSM-R06',owner:'Bhuvan',      group:'Regional',status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'MS7', id:'QAR41TSM-R07',owner:'Vishnu',      group:'Regional',status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'MS8', id:'QAR42TSM-R08',owner:'Tamil',       group:'Regional',status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'MS9', id:'QAR43TSM-R09',owner:'Mohana',      group:'Regional',status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'MS10',id:'QAR44TSM-R10',owner:'Mohana',      group:'Regional',status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'MS11',id:'QAR45TSM-R11',owner:'Ragul',       group:'Regional',status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+];
+
+// AUTOMATION TEST SETUPS
+let AUTO_SETUPS = [
+  // GEP
+  {label:'AS1',id:'QAR48TSA-G02',owner:'Sathish',    group:'GEP',          status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'AS2',id:'QAR49TSA-G03',owner:'Hemanandh',  group:'GEP',          status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  // Frontier Plus
+  {label:'AS3',id:'QAR47TSA-G01',owner:'Sathish',    group:'Frontier Plus',status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  // Regional
+  {label:'AS4',id:'QAR54TSA-R05',owner:'Sarath',     group:'Regional',     status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'AS5',id:'QAR53TSA-R04',owner:'Vignesh',    group:'Regional',     status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'AS6',id:'QAR52TSA-R02',owner:'Vignesh',    group:'Regional',     status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'AS7',id:'QAR51TSA-R01',owner:'Vignesh',    group:'Regional',     status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+  {label:'AS8',id:'QAR50TSA-R03',owner:'Sarath',     group:'Regional',     status:'Idle',hw:{},sw:{cpu:{},display:{},keypad:{}}},
+];
+
+// ============================================================
+// STATUS HELPERS
+// ============================================================
+function statusKey(s){
+  s = s.toLowerCase();
+  if(s.includes('idle')) return 'idle';
+  if(s.includes('test')||s.includes('running')) return 'testing';
+  if(s.includes('maint')) return 'maintenance';
+  if(s.includes('hand')||s.includes('over')) return 'handedover';
+  if(s.includes('scrap')) return 'scrap';
+  return 'idle';
+}
+function statusBadge(s){
+  const k=statusKey(s);
+  const map={idle:['badge-idle','pulse-green','✅ Idle'],testing:['badge-testing','pulse-blue','🔵 Testing in Progress'],maintenance:['badge-maintenance','pulse-yellow','🟡 Under Maintenance'],handedover:['badge-handedover','pulse-purple','🟣 Handed Over'],scrap:['badge-scrap','pulse-red','🔴 Waiting for Scrap']};
+  const [bc,pc,label]=map[k]||map.idle;
+  return `<span class="badge ${bc}"><span class="pulse ${pc}"></span>${label}</span>`;
+}
+function statusKeyFromNorm(s){return statusKey(s);}
+
+// ============================================================
+// LOGIN
+// ============================================================
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim().toLowerCase();
+  const p=document.getElementById('login-pass').value;
+  const usr=USERS.find(x=>x.username.toLowerCase()===u && x.password===p);
+  if(!usr){document.getElementById('login-err').style.display='block';return;}
+  document.getElementById('login-err').style.display='none';
+  APP.currentUser=usr;
+  document.getElementById('login-overlay').style.display='none';
+  document.getElementById('sidebar-user').innerHTML=`<b style="color:#fff">${usr.name}</b><br>${usr.role==='Admin'?'🛡️ Admin':'👤 User'}`;
+  if(usr.role==='Admin'){
+    document.getElementById('nav-users').style.display='flex';
+    document.getElementById('admin-btn').style.display='flex';
+  }
+  addLog('login',`${usr.name} signed in`,'login');
+  toast(`Welcome, ${usr.name}! 👋`,'success');
+  renderAll();
+}
+function doLogout(){
+  APP.currentUser=null;
+  document.getElementById('login-overlay').style.display='flex';
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  document.getElementById('nav-users').style.display='none';
+  document.getElementById('admin-btn').style.display='none';
+}
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+const TAB_TITLES={'dashboard':'📊 Dashboard','setupdetails':'🔧 Test Setup Details','resources':'👥 Resource Allocation','addsetup':'➕ Add Setup','removesetup':'🗑️ Remove Setup','users':'🛡️ User Management','logs':'📋 Activity Logs'};
+function switchTab(id){
+  document.querySelectorAll('.tab-page').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{if(n.textContent.trim().toLowerCase().includes(id.substring(0,4).toLowerCase()))n.classList.add('active');});
+  document.getElementById('topbar-title').textContent=TAB_TITLES[id]||id;
+  if(id==='dashboard')renderDashboard();
+  if(id==='resources')renderResources();
+  if(id==='removesetup')renderRemoveSetup();
+  if(id==='users')renderUsers();
+  if(id==='logs')renderLogs();
+}
+function showTab(id){switchTab(id);}
+
+// ============================================================
+// TSD MENU SWITCHING
+// ============================================================
+function switchTSD(section){
+  ['dispensers','manual','automation'].forEach(s=>{
+    document.getElementById('tsd-'+s).classList.toggle('active',s===section);
+    document.getElementById('tsd-btn-'+s).classList.toggle('active',s===section);
+  });
+}
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function renderAll(){
+  renderDashboard();
+  renderDispTable();
+  renderManualCards();
+  renderAutoCards();
+  renderResources();
+  renderRemoveSelect();
+  renderUsers();
+  renderLogs();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard(){
+  renderStatCards();
+  renderStatusChart();
+  renderDashSetups();
+}
+
+function allSetups(){
+  const disp=DISPENSERS.map(d=>({...d,category:'Dispenser',statusKey:statusKey(d.status)}));
+  const man=MANUAL_SETUPS.map(m=>({sno:m.label,name:m.label+' ('+m.id+')',owner:m.owner,config:m.group,pump:'—',status:m.status,location:m.group,category:'Manual',statusKey:statusKey(m.status)}));
+  const aut=AUTO_SETUPS.map(a=>({sno:a.label,name:a.label+' ('+a.id+')',owner:a.owner,config:a.group,pump:'—',status:a.status,location:a.group,category:'Automation',statusKey:statusKey(a.status)}));
+  return [...disp,...man,...aut];
+}
+
+function countsByStatus(arr){
+  const c={idle:0,testing:0,maintenance:0,handedover:0,scrap:0};
+  arr.forEach(s=>{const k=statusKey(s.status||'idle');if(c[k]!==undefined)c[k]++;});
+  return c;
+}
+
+function renderStatCards(){
+  const all=allSetups();
+  const c=countsByStatus(all);
+  const total=all.length;
+  const dispArr=DISPENSERS; const manArr=MANUAL_SETUPS; const autArr=AUTO_SETUPS;
+  const cards=[
+    {label:'Total Setups',val:total,sub:`${DISPENSERS.length} Dispensers · ${MANUAL_SETUPS.length} Manual · ${AUTO_SETUPS.length} Automation`,icon:'🗂️',color:'#3b82f6',pct:100},
+    {label:'Idle',val:c.idle,sub:'Ready for use',icon:'✅',color:'#10b981',pct:Math.round(c.idle/total*100)},
+    {label:'Testing in Progress',val:c.testing,sub:'Currently active',icon:'🔵',color:'#3b82f6',pct:Math.round(c.testing/total*100)},
+    {label:'Under Maintenance',val:c.maintenance,sub:'Being serviced',icon:'🟡',color:'#f59e0b',pct:Math.round(c.maintenance/total*100)},
+    {label:'Handed Over',val:c.handedover,sub:'Assigned externally',icon:'🟣',color:'#8b5cf6',pct:Math.round(c.handedover/total*100)},
+    {label:'Waiting for Scrap',val:c.scrap,sub:'End of life',icon:'🔴',color:'#ef4444',pct:Math.round(c.scrap/total*100)},
+  ];
+  document.getElementById('stat-cards').innerHTML=cards.map(c=>`
+    <div class="stat-card">
+      <div class="sc-bg">${c.icon}</div>
+      <div class="sc-label">${c.label}</div>
+      <div class="sc-val" style="color:${c.color}">${c.val}</div>
+      <div class="sc-sub">${c.sub}</div>
+      <div class="sc-bar"><div class="sc-bar-fill" style="width:${c.pct}%;background:${c.color}"></div></div>
+    </div>`).join('');
+}
+
+function renderStatusChart(){
+  const all=allSetups(); const c=countsByStatus(all); const total=all.length||1;
+  const bars=[
+    {label:'Idle',val:c.idle,color:'#10b981'},
+    {label:'Testing',val:c.testing,color:'#3b82f6'},
+    {label:'Maint.',val:c.maintenance,color:'#f59e0b'},
+    {label:'H.Over',val:c.handedover,color:'#8b5cf6'},
+    {label:'Scrap',val:c.scrap,color:'#ef4444'},
+    {label:'Dispenser',val:DISPENSERS.length,color:'#06b6d4'},
+    {label:'Manual',val:MANUAL_SETUPS.length,color:'#f97316'},
+    {label:'Automation',val:AUTO_SETUPS.length,color:'#ec4899'},
+  ];
+  const maxVal=Math.max(...bars.map(b=>b.val),1);
+  document.getElementById('status-chart').innerHTML=bars.map(b=>`
+    <div class="chart-col">
+      <div class="bar-val" style="font-size:11px;color:${b.color}">${b.val}</div>
+      <div class="bar" style="height:${Math.round(b.val/maxVal*80)+4}px;background:${b.color};"></div>
+      <div class="bar-lbl">${b.label}</div>
+    </div>`).join('');
+  document.getElementById('chart-legend').innerHTML=bars.map(b=>`<span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:${b.color};display:inline-block"></span>${b.label}</span>`).join('');
+
+  // Category breakdown
+  const catData=[
+    {label:'⛽ Dispensers',count:DISPENSERS.length,color:'#06b6d4',sub:DISPENSERS.filter(d=>statusKey(d.status)==='testing'||d.status==='Running').length+' Active'},
+    {label:'🔧 Manual Setups',count:MANUAL_SETUPS.length,color:'#f97316',sub:MANUAL_SETUPS.filter(m=>statusKey(m.status)==='testing').length+' Active'},
+    {label:'🤖 Automation Setups',count:AUTO_SETUPS.length,color:'#ec4899',sub:AUTO_SETUPS.filter(a=>statusKey(a.status)==='testing').length+' Active'},
+  ];
+  const grand=DISPENSERS.length+MANUAL_SETUPS.length+AUTO_SETUPS.length||1;
+  document.getElementById('category-breakdown').innerHTML=catData.map(c=>`
+    <div style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-weight:600;font-size:13px;">${c.label}</span>
+        <span style="font-size:13px;font-weight:700;color:${c.color}">${c.count} <span style="font-size:11px;color:var(--text2)">(${Math.round(c.count/grand*100)}%)</span></span>
+      </div>
+      <div class="progress"><div class="progress-fill" style="width:${Math.round(c.count/grand*100)}%;background:${c.color}"></div></div>
+      <div style="font-size:11px;color:var(--text2);margin-top:3px;">${c.sub}</div>
+    </div>`).join('');
+}
+
+let dashFilter='all';
+function setDashFilter(f,el){
+  dashFilter=f;
+  document.querySelectorAll('#tab-dashboard .filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderDashSetups();
+}
+function renderDashSetups(){
+  const q=(document.getElementById('dash-search').value||'').toLowerCase();
+  let setups=allSetups();
+  if(dashFilter!=='all'){
+    setups=setups.filter(s=>{
+      if(dashFilter==='manual')return s.category==='Manual';
+      if(dashFilter==='automation')return s.category==='Automation';
+      return statusKey(s.status)===dashFilter||(s.status||'').toLowerCase().includes(dashFilter);
+    });
+  }
+  if(q)setups=setups.filter(s=>(s.sno+s.name+s.owner+s.location).toLowerCase().includes(q));
+  const colors={Dispenser:'#06b6d4',Manual:'#f97316',Automation:'#ec4899'};
+  document.getElementById('dash-setups').innerHTML=setups.length?setups.map(s=>`
+    <div class="setup-card">
+      <span class="sc-type-tag" style="color:${colors[s.category]||'#94a3b8'}">${s.category}</span>
+      <h4>${s.sno} — ${s.name}</h4>
+      <p>👤 ${s.owner}</p>
+      ${statusBadge(s.status)}
+      <div class="sc-meta">
+        <span class="sc-chip">📍 ${s.location||'—'}</span>
+        <span class="sc-chip">⚙️ ${s.config||'—'}</span>
+        ${s.pump&&s.pump!=='—'?`<span class="sc-chip">🔧 ${s.pump}</span>`:''}
+      </div>
+    </div>`).join(''):`<p style="color:var(--text2);grid-column:1/-1;text-align:center;padding:30px;">No setups found.</p>`;
+}
+
+// ============================================================
+// DISPENSER TABLE
+// ============================================================
+let dispFilter='all';
+function setDispFilter(f,el){
+  dispFilter=f;
+  document.querySelectorAll('#tsd-dispensers .filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderDispTable();
+}
+function renderDispTable(){
+  const q=(document.getElementById('disp-search').value||'').toLowerCase();
+  let arr=DISPENSERS;
+  if(dispFilter==='idle')arr=arr.filter(d=>d.status.toLowerCase()==='idle');
+  else if(dispFilter==='running')arr=arr.filter(d=>d.status.toLowerCase()==='running');
+  else if(dispFilter==='pressure')arr=arr.filter(d=>d.pump.toLowerCase()==='pressure');
+  else if(dispFilter==='suction')arr=arr.filter(d=>d.pump.toLowerCase()==='suction');
+  if(q)arr=arr.filter(d=>(d.sno+d.name+d.owner+d.config+d.location).toLowerCase().includes(q));
+  const statusColor={idle:'#10b981',running:'#3b82f6',testing:'#3b82f6',maintenance:'#f59e0b',handedover:'#8b5cf6',scrap:'#ef4444'};
+  document.getElementById('disp-tbody').innerHTML=arr.map((d,i)=>{
+    const k=d.status.toLowerCase()==='running'?'testing':statusKey(d.status);
+    const sc=statusColor[d.status.toLowerCase()]||statusColor[k]||'#10b981';
+    return `<tr>
+      <td><b>${i+1}</b></td>
+      <td><b style="color:var(--accent)">${d.sno}</b></td>
+      <td><b>${d.name}</b></td>
+      <td>${d.owner}</td>
+      <td><span class="sc-chip" style="font-size:11px;padding:2px 8px;">${d.config}</span></td>
+      <td><span style="color:${d.pump==='Pressure'?'#ef4444':'#3b82f6'};font-weight:600;">${d.pump==='Pressure'?'🔴':'🔵'} ${d.pump}</span></td>
+      <td>📍 ${d.location}</td>
+      <td><span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;background:${sc}22;color:${sc}"><span style="width:7px;height:7px;border-radius:50%;background:${sc};display:inline-block"></span>${d.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// SETUP DETAIL CARDS (Manual & Automation)
+// ============================================================
+const STATUS_OPTS=[
+  {key:'idle',label:'✅ Idle',cls:'sel-idle'},
+  {key:'testing',label:'🔵 Testing in Progress',cls:'sel-testing'},
+  {key:'maintenance',label:'🟡 Under Maintenance',cls:'sel-maintenance'},
+  {key:'handedover',label:'🟣 Handed Over',cls:'sel-handedover'},
+  {key:'scrap',label:'🔴 Waiting for Scrap',cls:'sel-scrap'},
+];
+
+function buildSetupCard(setup, dataArr, idx, containerId, type){
+  const sk=statusKey(setup.status);
+  const iconMap={GEP:'🏭','Frontier Plus':'🏁',Regional:'🌐'};
+  const colorMap={GEP:'#3b82f6','Frontier Plus':'#f97316',Regional:'#10b981'};
+  const icon=iconMap[setup.group]||'🔧';
+  const color=colorMap[setup.group]||'#3b82f6';
+  return `
+  <div class="setup-detail-card" id="sdc-${type}-${idx}">
+    <div class="sdc-header" onclick="toggleSDC('${type}',${idx})">
+      <div class="sdc-icon" style="background:${color}22;color:${color}">${icon}</div>
+      <div class="sdc-header-info">
+        <h3>${setup.label} &nbsp; <code style="font-size:12px;color:var(--text2);font-weight:400;">${setup.id}</code></h3>
+        <p>👤 ${setup.owner} &nbsp;|&nbsp; 🏷️ ${setup.group} &nbsp;|&nbsp; ${statusBadge(setup.status)}</p>
+      </div>
+      <span class="sdc-toggle" id="sdc-toggle-${type}-${idx}">▼</span>
+    </div>
+    <div class="sdc-body" id="sdc-body-${type}-${idx}">
+      <!-- STATUS -->
+      <div class="form-section-title">⚙️ Setup Status</div>
+      <div class="status-selector">
+        ${STATUS_OPTS.map(o=>`<div class="status-opt ${o.cls}${sk===o.key?' chosen':''}" onclick="setSetupStatus('${type}',${idx},'${o.key}',this)">${o.label}</div>`).join('')}
+      </div>
+      <!-- HW -->
+      <div class="form-section-title">🔩 Hardware Details</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Dispenser Model</label><input placeholder="Model" value="${setup.hw.model||''}" oninput="SETUP_DATA_${type}[${idx}].hw.model=this.value"/></div>
+        <div class="form-group"><label>PCB Version</label><input placeholder="PCB Version" value="${setup.hw.pcb||''}" oninput="SETUP_DATA_${type}[${idx}].hw.pcb=this.value"/></div>
+        <div class="form-group"><label>Serial Number</label><input placeholder="Serial No." value="${setup.hw.serial||''}" oninput="SETUP_DATA_${type}[${idx}].hw.serial=this.value"/></div>
+        <div class="form-group"><label>Manufacture Date</label><input type="date" value="${setup.hw.mfgDate||''}" oninput="SETUP_DATA_${type}[${idx}].hw.mfgDate=this.value"/></div>
+        <div class="form-group"><label>Last Calibration</label><input type="date" value="${setup.hw.lastCal||''}" oninput="SETUP_DATA_${type}[${idx}].hw.lastCal=this.value"/></div>
+        <div class="form-group"><label>Next Calibration</label><input type="date" value="${setup.hw.nextCal||''}" oninput="SETUP_DATA_${type}[${idx}].hw.nextCal=this.value"/></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Hardware Notes</label><textarea placeholder="Notes..." oninput="SETUP_DATA_${type}[${idx}].hw.notes=this.value">${setup.hw.notes||''}</textarea></div>
+      </div>
+      <!-- SW -->
+      <div class="form-section-title">💻 Software Details</div>
+      <div class="sw-tabs">
+        <div class="sw-tab active" id="swtab-${type}-${idx}-cpu" onclick="switchSW('${type}',${idx},'cpu')">🖥️ CPU</div>
+        <div class="sw-tab" id="swtab-${type}-${idx}-display" onclick="switchSW('${type}',${idx},'display')">🖥️ Display</div>
+        <div class="sw-tab" id="swtab-${type}-${idx}-keypad" onclick="switchSW('${type}',${idx},'keypad')">⌨️ Keypad</div>
+      </div>
+      ${['cpu','display','keypad'].map(comp=>`
+        <div class="sw-section${comp==='cpu'?' active':''}" id="swsec-${type}-${idx}-${comp}">
+          <div class="form-grid">
+            <div class="form-group"><label>${comp.toUpperCase()} Version</label><input placeholder="Version" value="${(setup.sw[comp]||{}).version||''}" oninput="SETUP_DATA_${type}[${idx}].sw['${comp}'].version=this.value"/></div>
+            <div class="form-group"><label>Build No.</label><input placeholder="Build" value="${(setup.sw[comp]||{}).build||''}" oninput="SETUP_DATA_${type}[${idx}].sw['${comp}'].build=this.value"/></div>
+            <div class="form-group"><label>Flash Date</label><input type="date" value="${(setup.sw[comp]||{}).flashDate||''}" oninput="SETUP_DATA_${type}[${idx}].sw['${comp}'].flashDate=this.value"/></div>
+            ${comp==='cpu'?`<div class="form-group"><label>RTOS Version</label><input placeholder="RTOS" value="${(setup.sw.cpu||{}).rtos||''}" oninput="SETUP_DATA_${type}[${idx}].sw.cpu.rtos=this.value"/></div>`:`<div class="form-group"><label>Notes</label><input placeholder="Notes" value="${(setup.sw[comp]||{}).notes||''}" oninput="SETUP_DATA_${type}[${idx}].sw['${comp}'].notes=this.value"/></div>`}
+          </div>
+        </div>`).join('')}
+      <button class="save-btn" onclick="saveSetup('${type}',${idx})">💾 Save Details</button>
+    </div>
+  </div>`;
+}
+
+// Make SETUP_DATA_manual and SETUP_DATA_automation references accessible globally
+// We'll use a proxy-like approach:
+window.SETUP_DATA_manual = MANUAL_SETUPS;
+window.SETUP_DATA_automation = AUTO_SETUPS;
+
+function renderManualCards(){
+  const gepCards = MANUAL_SETUPS.filter(m=>m.group==='GEP');
+  const regCards = MANUAL_SETUPS.filter(m=>m.group==='Regional');
+  document.getElementById('manual-gep-cards').innerHTML=gepCards.map(m=>{
+    const idx=MANUAL_SETUPS.indexOf(m);
+    return buildSetupCard(m,MANUAL_SETUPS,idx,'manual',idx);
+  }).join('');
+  document.getElementById('manual-regional-cards').innerHTML=regCards.map(m=>{
+    const idx=MANUAL_SETUPS.indexOf(m);
+    return buildSetupCard(m,MANUAL_SETUPS,idx,'manual',idx);
+  }).join('');
+}
+
+function renderAutoCards(){
+  const gepCards=AUTO_SETUPS.filter(a=>a.group==='GEP');
+  const frCards=AUTO_SETUPS.filter(a=>a.group==='Frontier Plus');
+  const regCards=AUTO_SETUPS.filter(a=>a.group==='Regional');
+  document.getElementById('auto-gep-cards').innerHTML=gepCards.map(a=>{const idx=AUTO_SETUPS.indexOf(a);return buildSetupCard(a,AUTO_SETUPS,idx,'automation',idx);}).join('');
+  document.getElementById('auto-frontier-cards').innerHTML=frCards.map(a=>{const idx=AUTO_SETUPS.indexOf(a);return buildSetupCard(a,AUTO_SETUPS,idx,'automation',idx);}).join('');
+  document.getElementById('auto-regional-cards').innerHTML=regCards.map(a=>{const idx=AUTO_SETUPS.indexOf(a);return buildSetupCard(a,AUTO_SETUPS,idx,'automation',idx);}).join('');
+}
+
+function toggleSDC(type,idx){
+  const body=document.getElementById(`sdc-body-${type}-${idx}`);
+  const tog=document.getElementById(`sdc-toggle-${type}-${idx}`);
+  if(body.classList.contains('open')){body.classList.remove('open');tog.textContent='▼';}
+  else{body.classList.add('open');tog.textContent='▲';}
+}
+function switchSW(type,idx,comp){
+  ['cpu','display','keypad'].forEach(c=>{
+    document.getElementById(`swtab-${type}-${idx}-${c}`).classList.toggle('active',c===comp);
+    document.getElementById(`swsec-${type}-${idx}-${c}`).classList.toggle('active',c===comp);
+  });
+}
+function setSetupStatus(type,idx,key,el){
+  const arr=type==='manual'?MANUAL_SETUPS:AUTO_SETUPS;
+  const labelMap={idle:'Idle',testing:'Testing in Progress',maintenance:'Under Maintenance',handedover:'Handed Over',scrap:'Waiting for Scrap'};
+  arr[idx].status=labelMap[key]||key;
+  const card=document.getElementById(`sdc-${type}-${idx}`);
+  card.querySelectorAll('.status-opt').forEach(o=>o.classList.remove('chosen'));
+  el.classList.add('chosen');
+  // update header badge
+  card.querySelector('.sdc-header-info p').innerHTML=`👤 ${arr[idx].owner} &nbsp;|&nbsp; 🏷️ ${arr[idx].group} &nbsp;|&nbsp; ${statusBadge(arr[idx].status)}`;
+  addLog('update',`${APP.currentUser.name} updated status of ${arr[idx].label} to "${arr[idx].status}"`, 'update');
+  toast(`Status updated to "${arr[idx].status}"`,'success');
+  renderStatCards(); renderStatusChart();
+}
+function saveSetup(type,idx){
+  const arr=type==='manual'?MANUAL_SETUPS:AUTO_SETUPS;
+  addLog('update',`${APP.currentUser.name} saved details for ${arr[idx].label} (${arr[idx].id})`,'update');
+  toast(`✅ ${arr[idx].label} details saved!`,'success');
+}
+function switchAddSW(comp,el){
+  ['cpu','display','keypad'].forEach(c=>{
+    document.getElementById('add-sw-'+c).classList.toggle('active',c===comp);
+  });
+  document.querySelectorAll('#tab-addsetup .sw-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ============================================================
+// RESOURCES
+// ============================================================
+function renderResources(){
+  const all=allSetups();
+  const owners={};
+  all.forEach(s=>{
+    const o=s.owner||'Unknown';
+    if(!owners[o])owners[o]={name:o,total:0,testing:0,maintenance:0,idle:0,setups:[]};
+    owners[o].total++;
+    const k=statusKey(s.status);
+    if(k==='testing')owners[o].testing++;
+    else if(k==='maintenance')owners[o].maintenance++;
+    else if(k==='idle')owners[o].idle++;
+    owners[o].setups.push(s.sno+' — '+s.name);
+  });
+  const rows=Object.values(owners).sort((a,b)=>b.total-a.total);
+  document.getElementById('res-table-body').innerHTML=rows.map(r=>`
+    <tr>
+      <td><b>${r.name}</b></td>
+      <td><span style="font-size:11px;padding:2px 8px;border-radius:10px;background:var(--border);color:var(--text2)">${USERS.find(u=>u.name===r.name||u.name.split(' ')[0]===r.name)?.role||'User'}</span></td>
+      <td><b style="color:var(--accent)">${r.total}</b></td>
+      <td><span style="color:#3b82f6;font-weight:600">${r.testing}</span></td>
+      <td><span style="color:#f59e0b;font-weight:600">${r.maintenance}</span></td>
+      <td><span style="color:#10b981;font-weight:600">${r.idle}</span></td>
+    </tr>`).join('');
+  document.getElementById('res-cards').innerHTML=rows.map(r=>{
+    const init=r.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    return `<div class="res-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+        <div class="res-avatar">${init}</div>
+        <div class="res-info"><h3>${r.name}</h3><p>${r.total} assigned setups</p></div>
+      </div>
+      <div class="res-stats">
+        <div class="res-stat"><div class="rs-val" style="color:#10b981">${r.idle}</div><div class="rs-lbl">Idle</div></div>
+        <div class="res-stat"><div class="rs-val" style="color:#3b82f6">${r.testing}</div><div class="rs-lbl">Testing</div></div>
+        <div class="res-stat"><div class="rs-val" style="color:#f59e0b">${r.maintenance}</div><div class="rs-lbl">Maint.</div></div>
+        <div class="res-stat"><div class="rs-val" style="color:#8b5cf6">${r.total}</div><div class="rs-lbl">Total</div></div>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--text2);">${r.setups.slice(0,4).join(' · ')}${r.setups.length>4?` <b>+${r.setups.length-4} more</b>`:''}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// ADD SETUP
+// ============================================================
+function addSetup(){
+  const name=document.getElementById('add-name').value.trim();
+  const id=document.getElementById('add-id').value.trim();
+  if(!name||!id){toast('Please fill Setup Name and ID','error');return;}
+  const ns={
+    sno:id,name,owner:document.getElementById('add-owner').value,config:document.getElementById('add-config').value,
+    pump:document.getElementById('add-pump').value,status:document.getElementById('add-status').value,
+    location:document.getElementById('add-loc').value,category:document.getElementById('add-cat').value,
+    hw:{model:document.getElementById('add-hw-model').value,pcb:document.getElementById('add-hw-pcb').value,serial:document.getElementById('add-hw-serial').value,mfgDate:document.getElementById('add-hw-mfg').value,lastCal:document.getElementById('add-hw-lastcal').value,nextCal:document.getElementById('add-hw-nextcal').value,notes:document.getElementById('add-hw-notes').value},
+    sw:{cpu:{version:document.getElementById('add-cpu-ver').value,build:document.getElementById('add-cpu-build').value,flashDate:document.getElementById('add-cpu-flash').value,rtos:document.getElementById('add-cpu-rtos').value},display:{version:document.getElementById('add-disp-ver').value,build:document.getElementById('add-disp-build').value,flashDate:document.getElementById('add-disp-flash').value,notes:document.getElementById('add-disp-notes').value},keypad:{version:document.getElementById('add-kp-ver').value,build:document.getElementById('add-kp-build').value,flashDate:document.getElementById('add-kp-flash').value,notes:document.getElementById('add-kp-notes').value}}
+  };
+  DISPENSERS.push(ns);
+  addLog('add',`${APP.currentUser.name} added new setup: ${name} (${id})`,'add');
+  toast(`✅ Setup "${name}" added successfully!`,'success');
+  renderAll();
+}
+
+// ============================================================
+// REMOVE SETUP
+// ============================================================
+function renderRemoveSelect(){
+  const sel=document.getElementById('remove-select');
+  sel.innerHTML='<option value="">-- Select --</option>'+allSetups().map(s=>`<option value="${s.sno}">${s.sno} — ${s.name}</option>`).join('');
+}
+function previewRemove(){
+  const id=document.getElementById('remove-select').value;
+  if(!id){document.getElementById('remove-preview').style.display='none';return;}
+  const s=allSetups().find(x=>x.sno===id);
+  document.getElementById('remove-preview').style.display='block';
+  document.getElementById('remove-preview-content').innerHTML=`
+    <div style="padding:12px;background:var(--card2);border-radius:8px;border:1px solid var(--border)">
+      <b>${s.sno} — ${s.name}</b><br>
+      <span style="font-size:12px;color:var(--text2)">👤 ${s.owner} · ${s.category} · ${s.config||'—'}</span><br>
+      <div style="margin-top:8px">${statusBadge(s.status)}</div>
+    </div>`;
+}
+function removeSetup(){
+  const id=document.getElementById('remove-select').value;
+  if(!id){toast('Please select a setup','error');return;}
+  const reason=document.getElementById('remove-reason').value;
+  const notes=document.getElementById('remove-notes').value;
+  const s=allSetups().find(x=>x.sno===id);
+  APP.removedSetups.push({...s,removedBy:APP.currentUser.name,reason,notes,date:new Date().toLocaleString()});
+  const di=DISPENSERS.findIndex(x=>x.sno===id);
+  if(di>=0)DISPENSERS.splice(di,1);
+  addLog('remove',`${APP.currentUser.name} removed setup: ${s.name} (${id}) — Reason: ${reason}`,'remove');
+  toast(`🗑️ Setup "${s.name}" removed`,'info');
+  document.getElementById('remove-preview').style.display='none';
+  renderRemoveSelect();
+  renderRemovedTable();
+  renderAll();
+}
+function renderRemovedTable(){
+  document.getElementById('removed-tbody').innerHTML=APP.removedSetups.map(s=>`
+    <tr><td><b>${s.name}</b></td><td>${s.sno}</td><td>${s.removedBy}</td><td>${s.reason}</td><td>${s.date}</td></tr>`).join('');
+}
+
+// ============================================================
+// USERS
+// ============================================================
+function renderUsers(){
+  if(!APP.currentUser||APP.currentUser.role!=='Admin')return;
+  document.getElementById('user-list').innerHTML=USERS.map((u,i)=>`
+    <div class="user-row">
+      <div class="res-avatar" style="width:36px;height:36px;font-size:13px;">${u.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase()}</div>
+      <div style="flex:1"><b style="font-size:13px">${u.name}</b><br><span style="font-size:11px;color:var(--text2)">@${u.username}</span></div>
+      ${u.role==='Admin'?'<span class="admin-tag">Admin</span>':'<span style="font-size:11px;color:var(--text2)">User</span>'}
+      <button class="tb-btn" onclick="toggleRole(${i})" style="font-size:11px;padding:4px 10px;">${u.role==='Admin'?'→ User':'→ Admin'}</button>
+      <button class="btn btn-danger" style="font-size:11px;padding:4px 10px;" onclick="removeUser(${i})">✕</button>
+    </div>`).join('');
+}
+function addUser(){
+  const n=document.getElementById('new-name').value.trim();
+  const un=document.getElementById('new-uname').value.trim().toLowerCase();
+  const pw=document.getElementById('new-pass').value;
+  const r=document.getElementById('new-role').value;
+  if(!n||!un||!pw){toast('Please fill all fields','error');return;}
+  if(USERS.find(u=>u.username===un)){toast('Username already exists','error');return;}
+  USERS.push({username:un,password:pw,name:n,role:r});
+  addLog('add',`${APP.currentUser.name} added user: ${n} (${r})`,'add');
+  toast(`✅ User "${n}" added`,'success');
+  renderUsers();
+}
+function toggleRole(i){
+  if(USERS[i].username===APP.currentUser.username){toast('Cannot change your own role','error');return;}
+  USERS[i].role=USERS[i].role==='Admin'?'User':'Admin';
+  addLog('update',`${APP.currentUser.name} changed ${USERS[i].name}'s role to ${USERS[i].role}`,'update');
+  toast(`Role updated to ${USERS[i].role}`,'info');
+  renderUsers();
+}
+function removeUser(i){
+  if(USERS[i].username===APP.currentUser.username){toast('Cannot remove yourself','error');return;}
+  const n=USERS[i].name;
+  USERS.splice(i,1);
+  addLog('remove',`${APP.currentUser.name} removed user: ${n}`,'remove');
+  toast(`🗑️ User "${n}" removed`,'info');
+  renderUsers();
+}
+
+// ============================================================
+// LOGS
+// ============================================================
+function addLog(type,msg,cls){
+  APP.logs.unshift({type,msg,cls,time:new Date().toLocaleString()});
+  if(document.getElementById('tab-logs').classList.contains('active'))renderLogs();
+}
+let logFilter='all';
+function setLogFilter(f,el){
+  logFilter=f;
+  document.querySelectorAll('#tab-logs .filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderLogs();
+}
+function renderLogs(){
+  let logs=APP.logs;
+  if(logFilter!=='all')logs=logs.filter(l=>l.type===logFilter);
+  document.getElementById('logs-list').innerHTML=logs.length?logs.map(l=>`
+    <div class="log-entry log-${l.cls||l.type}">
+      <b>${l.msg}</b><div class="log-meta">🕐 ${l.time} · Type: ${l.type.toUpperCase()}</div>
+    </div>`).join(''):`<p style="color:var(--text2);text-align:center;padding:30px;">No logs yet.</p>`;
+}
+function clearLogs(){APP.logs=[];renderLogs();toast('Logs cleared','info');}
+
+// ============================================================
+// DARK MODE
+// ============================================================
+function toggleDark(){
+  APP.darkMode=!APP.darkMode;
+  document.body.classList.toggle('dark',APP.darkMode);
+  document.getElementById('dark-icon').textContent=APP.darkMode?'☀️':'🌙';
+  document.getElementById('dark-label').textContent=APP.darkMode?'Light Mode':'Dark Mode';
+}
+
+// ============================================================
+// IMPORT / EXPORT
+// ============================================================
+function exportData(){
+  const data={DISPENSERS,MANUAL_SETUPS,AUTO_SETUPS,USERS,removedSetups:APP.removedSetups,logs:APP.logs};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='TestSetupDashboard_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  addLog('update',`${APP.currentUser.name} exported data`,'update');
+  toast('✅ Data exported!','success');
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(d.DISPENSERS)DISPENSERS.splice(0,DISPENSERS.length,...d.DISPENSERS);
+      if(d.MANUAL_SETUPS)MANUAL_SETUPS.splice(0,MANUAL_SETUPS.length,...d.MANUAL_SETUPS);
+      if(d.AUTO_SETUPS)AUTO_SETUPS.splice(0,AUTO_SETUPS.length,...d.AUTO_SETUPS);
+      if(d.USERS)USERS.splice(0,USERS.length,...d.USERS);
+      if(d.removedSetups)APP.removedSetups=d.removedSetups;
+      if(d.logs)APP.logs=d.logs;
+      addLog('update',`${APP.currentUser.name} imported data`,'update');
+      toast('✅ Data imported!','success');
+      renderAll();
+    }catch{toast('Invalid JSON file','error');}
+  };r.readAsText(f);
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg,type='info'){
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;t.textContent=msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+// ============================================================
+// CLOCK
+// ============================================================
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clock').textContent=n.toLocaleString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateClock,1000);updateClock();
+
+// Init
+renderDispTable();
+</script>
+</body>
+</html>
